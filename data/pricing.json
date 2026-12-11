@@ -29,6 +29,10 @@
   "dateSurcharges": [
     { "from": "2026-12-25", "to": "2027-01-03", "amount": 500 }
   ],
+  "dateRateOverrides": [
+    { "from": "2026-12-29", "to": "2027-01-03", "rate": 6000 },
+    { "from": "2027-02-12", "to": "2027-02-14", "rate": 4000 }
+  ],
   "transit": {
     "defaultCheckIn": "12:00",
     "defaultCheckOut": "11:00",
