@@ -124,17 +124,47 @@ test('full-day late checkout uses the selected room rate while hourly and half-d
   assert.equal(context.computeQuote().tt.late, 750);
 });
 
-test('holiday surcharge covers every night Dec 25 through Jan 3 for both room types only', () => {
-  const baseline = { ...config, dateSurcharges: [] };
+test('holiday surcharge covers Dec 25 through Jan 3 unless a flat rate overrides it', () => {
+  const baseline = { ...config, dateSurcharges: [], dateRateOverrides: [] };
   for (const room of ['roomOnly', 'withBathtub']) {
     const quote = pricing.quoteForRange('2026-12-24', '2027-01-05', config, room);
     const original = pricing.quoteForRange('2026-12-24', '2027-01-05', baseline, room);
     for (const [i, night] of quote.nights.entries()) {
       const extra = night.date >= '2026-12-25' && night.date <= '2027-01-03' ? 500 : 0;
-      assert.equal(night.rate, original.nights[i].rate + extra, `${room} ${night.date}`);
+      const overridden = night.date >= '2026-12-29' && night.date <= '2027-01-03';
+      assert.equal(night.rate, overridden ? 6000 : original.nights[i].rate + extra, `${room} ${night.date}`);
     }
-    assert.equal(quote.total, original.total + 5000);
+    assert.equal(quote.total, room === 'roomOnly' ? 54500 : 57500);
     assert.equal(pricing.quoteForRange('2026-12-24', '2026-12-25', config, room).total,
       pricing.rateForDate('2026-12-24', baseline, room).rate);
+  }
+});
+
+test('February 12 through 14 use flat rates for both rooms without changing adjacent dates', async () => {
+  const { context, root, click } = await picker('ci=2027-02-12&co=2027-02-15');
+  for (const [action, room, adjacentRate] of [
+    ['room-only', 'roomOnly', 2000],
+    ['room-with-bathtub', 'withBathtub', 2500]
+  ]) {
+    click(action);
+    const quote = context.computeQuote();
+    assert.deepEqual(Array.from(quote.q.nights, n => n.rate), [4000, 4000, 4000]);
+    assert.equal(quote.grandTotal, 12000);
+    assert.equal(pricing.rateForDate('2027-02-11', config, room).rate, adjacentRate);
+    assert.equal(pricing.rateForDate('2027-02-15', config, room).rate, adjacentRate);
+    assert.match(root.innerHTML, /data-date="2027-02-12"[^>]*>[\s\S]*?<span class="rp-rate">₹4\.0k<\/span>/);
+    assert.match(new URL(context.buildBookingMessage(quote)).searchParams.get('text'), /Total ₹12,000/);
+  }
+});
+
+test('New Year flat rates reach calendar, quotes and WhatsApp for both rooms', async () => {
+  const { context, root, click } = await picker('ci=2026-12-29&co=2027-01-04');
+  for (const action of ['room-only', 'room-with-bathtub']) {
+    click(action);
+    const quote = context.computeQuote();
+    assert.deepEqual(Array.from(quote.q.nights, n => n.rate), [6000, 6000, 6000, 6000, 6000, 6000]);
+    assert.equal(quote.grandTotal, 36000);
+    assert.match(root.innerHTML, /data-date="2026-12-29"[^>]*>[\s\S]*?<span class="rp-rate">₹6\.0k<\/span>/);
+    assert.match(new URL(context.buildBookingMessage(quote)).searchParams.get('text'), /Total ₹36,000/);
   }
 });

@@ -54,7 +54,7 @@ test('December holiday overrides apply Prime and Peak rates across quotes and re
     'longWeekend', 'longWeekend', 'longWeekend',
     'longWeekend', 'longWeekend', 'longWeekend', 'longWeekend'
   ]);
-  assert.equal(quote.total, 34500);
+  assert.equal(quote.total, 42000);
   assert.equal(pricing.rateForDate('2026-12-17', config).tier, 'weekday');
   assert.equal(pricing.rateForDate('2027-01-04', config).tier, 'weekday');
 
@@ -72,16 +72,16 @@ test('Christmas and New Year Peak rates cover December 25 through January 3 incl
     { tier: 'longWeekend', rate: 3500 },
     { tier: 'longWeekend', rate: 3500 },
     { tier: 'longWeekend', rate: 3500 },
-    { tier: 'longWeekend', rate: 3500 },
-    { tier: 'longWeekend', rate: 3500 },
-    { tier: 'longWeekend', rate: 3500 },
-    { tier: 'longWeekend', rate: 3500 },
-    { tier: 'longWeekend', rate: 3500 },
-    { tier: 'longWeekend', rate: 3500 },
+    { tier: 'longWeekend', rate: 6000 },
+    { tier: 'longWeekend', rate: 6000 },
+    { tier: 'longWeekend', rate: 6000 },
+    { tier: 'longWeekend', rate: 6000 },
+    { tier: 'longWeekend', rate: 6000 },
+    { tier: 'longWeekend', rate: 6000 },
     { tier: 'weekday', rate: 2000 }
   ]);
   const { context, root } = await receipt('ci=2026-12-27&co=2027-01-04');
-  assert.equal(context.computeAll().subtotal, 28000);
+  assert.equal(context.computeAll().subtotal, 43000);
   assert.match(root.innerHTML, /Peak/);
 });
 
