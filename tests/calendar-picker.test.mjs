@@ -132,9 +132,9 @@ test('holiday surcharge covers Dec 25 through Jan 3 unless a flat rate overrides
     for (const [i, night] of quote.nights.entries()) {
       const extra = night.date >= '2026-12-25' && night.date <= '2027-01-03' ? 500 : 0;
       const overridden = night.date >= '2026-12-29' && night.date <= '2027-01-03';
-      assert.equal(night.rate, overridden ? 6000 : original.nights[i].rate + extra, `${room} ${night.date}`);
+      assert.equal(night.rate, overridden ? 5000 : original.nights[i].rate + extra, `${room} ${night.date}`);
     }
-    assert.equal(quote.total, room === 'roomOnly' ? 54500 : 57500);
+    assert.equal(quote.total, room === 'roomOnly' ? 48500 : 51500);
     assert.equal(pricing.quoteForRange('2026-12-24', '2026-12-25', config, room).total,
       pricing.rateForDate('2026-12-24', baseline, room).rate);
   }
@@ -162,9 +162,9 @@ test('New Year flat rates reach calendar, quotes and WhatsApp for both rooms', a
   for (const action of ['room-only', 'room-with-bathtub']) {
     click(action);
     const quote = context.computeQuote();
-    assert.deepEqual(Array.from(quote.q.nights, n => n.rate), [6000, 6000, 6000, 6000, 6000, 6000]);
-    assert.equal(quote.grandTotal, 36000);
-    assert.match(root.innerHTML, /data-date="2026-12-29"[^>]*>[\s\S]*?<span class="rp-rate">₹6\.0k<\/span>/);
-    assert.match(new URL(context.buildBookingMessage(quote)).searchParams.get('text'), /Total ₹36,000/);
+    assert.deepEqual(Array.from(quote.q.nights, n => n.rate), [5000, 5000, 5000, 5000, 5000, 5000]);
+    assert.equal(quote.grandTotal, 30000);
+    assert.match(root.innerHTML, /data-date="2026-12-29"[^>]*>[\s\S]*?<span class="rp-rate">₹5\.0k<\/span>/);
+    assert.match(new URL(context.buildBookingMessage(quote)).searchParams.get('text'), /Total ₹30,000/);
   }
 });
